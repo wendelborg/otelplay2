@@ -13,12 +13,25 @@ export function Forecast() {
   if (!data) return null
 
   return (
-    <ul>
-      {data.map((f) => (
-        <li key={f.date}>
-          {f.date} — {f.temperatureC}°C ({f.summary ?? '—'})
-        </li>
-      ))}
-    </ul>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Temp (°C)</th>
+          <th>Temp (°F)</th>
+          <th>Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((f) => (
+          <tr key={f.date}>
+            <td>{f.date}</td>
+            <td>{f.temperatureC}</td>
+            <td>{f.temperatureF}</td>
+            <td>{f.summary ?? '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
