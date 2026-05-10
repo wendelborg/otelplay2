@@ -1,13 +1,34 @@
 using OpenTelemetry;
-using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
+using Serilog;
+using Serilog.Sinks.OpenTelemetry;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var otelEnabled = args.Contains("--otel") || args.Contains("-o");
+
+builder.Services.AddSerilog((services, lc) =>
+{
+    lc.ReadFrom.Services(services)
+      .Enrich.FromLogContext()
+      .WriteTo.Console();
+
+    if (otelEnabled)
+    {
+        lc.WriteTo.OpenTelemetry(o =>
+        {
+            o.Endpoint = "http://localhost:4317";
+            o.Protocol = OtlpProtocol.Grpc;
+            o.ResourceAttributes = new Dictionary<string, object>
+            {
+                ["service.name"] = "otelplay2"
+            };
+        });
+    }
+});
 
 if (otelEnabled)
 {
@@ -20,7 +41,6 @@ if (otelEnabled)
             .AddAspNetCoreInstrumentation()
             .AddHttpClientInstrumentation()
             .AddRuntimeInstrumentation())
-        .WithLogging()
         .UseOtlpExporter();
 }
 

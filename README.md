@@ -1,7 +1,8 @@
 # otelplay2
 
-ASP.NET Core 10 minimal API instrumented with OpenTelemetry (traces, metrics,
-logs) over OTLP, plus a Scalar API reference UI.
+ASP.NET Core 10 minimal API using Serilog for logging, with optional
+OpenTelemetry export (traces, metrics, logs) over OTLP, plus a Scalar
+API reference UI.
 
 ## Prerequisites
 
@@ -45,18 +46,22 @@ Telemetry from each request appears in the dashboard at
 
 ## What's wired up
 
-OpenTelemetry is registered only when the app is started with `--otel`
-(or `-o`). Without the flag the SDK is not added — no exporter overhead,
-no connection attempts.
+**Serilog** is the logger and is always active. It writes to:
 
-When active, it is configured in `Program.cs` as:
+- **Console** — always
+- **OpenTelemetry (OTLP)** — only when started with `--otel` / `-o`
 
-- **Traces:** ASP.NET Core incoming requests, outgoing HttpClient calls
-- **Metrics:** ASP.NET Core, HttpClient, .NET runtime (GC, threadpool, etc.)
-- **Logs:** all `ILogger<T>` output via the OTel logging provider
-- **Exporter:** OTLP for all three signals (`UseOtlpExporter()`)
+**OpenTelemetry SDK** for traces and metrics is only registered when
+started with `--otel` / `-o`. Without the flag the SDK is not added —
+no exporter overhead, no connection attempts.
 
-Resource attribute `service.name` is set to `otelplay2`.
+When active, signals are wired in `Program.cs` as:
+
+- **Traces:** ASP.NET Core incoming requests, outgoing HttpClient calls (OTel SDK)
+- **Metrics:** ASP.NET Core, HttpClient, .NET runtime (GC, threadpool, etc.) (OTel SDK)
+- **Logs:** all `ILogger<T>` output via Serilog → OTLP sink
+
+Resource attribute `service.name` is set to `otelplay2` for both pipelines.
 
 ## Pointing at a different backend
 
