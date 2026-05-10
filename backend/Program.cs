@@ -20,8 +20,23 @@ builder.Services.AddSerilog((services, lc) =>
     {
         lc.WriteTo.OpenTelemetry(o =>
         {
-            o.Endpoint = "http://localhost:4317";
-            o.Protocol = OtlpProtocol.Grpc;
+            o.Endpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT")
+                ?? "http://localhost:4317";
+            o.Protocol = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_PROTOCOL") switch
+            {
+                "http/protobuf" => OtlpProtocol.HttpProtobuf,
+                _ => OtlpProtocol.Grpc,
+            };
+            var headers = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_HEADERS");
+            if (!string.IsNullOrWhiteSpace(headers))
+            {
+                foreach (var pair in headers.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var parts = pair.Split('=', 2);
+                    if (parts.Length == 2)
+                        o.Headers[parts[0].Trim()] = parts[1].Trim();
+                }
+            }
             o.ResourceAttributes = new Dictionary<string, object>
             {
                 ["service.name"] = "otelplay2"
