@@ -9,7 +9,6 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
-        "Dashboard__Otlp__AuthMode": "Unsecured",
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21210",
         "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22023"
       }
@@ -22,7 +21,6 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
-        "Dashboard__Otlp__AuthMode": "Unsecured",
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19107",
         "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20181"
       }

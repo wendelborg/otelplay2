@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.3.0">
+<Project Sdk="Aspire.AppHost.Sdk/13.3.3">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -6,10 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UserSecretsId>cb5efe97-e251-4a76-8154-b67221029a58</UserSecretsId>
+    <NoWarn>$(NoWarn);ASPIREBROWSERLOGS001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.3.0" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.3.3" />
+    <PackageReference Include="Aspire.Hosting.Browsers" Version="13.3.3-preview.1.26264.13" />
   </ItemGroup>
 
   <ItemGroup>

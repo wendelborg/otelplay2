@@ -59,8 +59,6 @@ if (otelEnabled)
         .UseOtlpExporter();
 }
 
-builder.Services.AddHttpClient("otelcol");
-
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -93,40 +91,6 @@ var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
-
-var collectorBase =
-    builder.Configuration["services:otelcol:otlp-http:0"]
-    ?? Environment.GetEnvironmentVariable("services__otelcol__otlp-http__0")
-    ?? "http://localhost:4318";
-
-app.MapPost("/otel/v1/{signal}", async (
-    string signal,
-    HttpRequest req,
-    IHttpClientFactory httpFactory,
-    ILogger<Program> logger,
-    CancellationToken ct) =>
-{
-    if (signal is not ("traces" or "logs" or "metrics"))
-        return Results.NotFound();
-
-    // TODO: enforce caller auth here (e.g. [Authorize] or middleware) and
-    // enrich the OTLP payload with the authenticated user's attributes
-    // (user.id, tenant.id, ...) before forwarding.
-
-    using var client = httpFactory.CreateClient("otelcol");
-    using var forwarded = new HttpRequestMessage(HttpMethod.Post,
-        $"{collectorBase.TrimEnd('/')}/v1/{signal}");
-    forwarded.Content = new StreamContent(req.Body);
-    if (!string.IsNullOrEmpty(req.ContentType))
-        forwarded.Content.Headers.TryAddWithoutValidation("Content-Type", req.ContentType);
-    if (req.Headers.TryGetValue("Content-Encoding", out var enc) && enc.Count > 0)
-        forwarded.Content.Headers.TryAddWithoutValidation("Content-Encoding", enc.ToString());
-
-    using var response = await client.SendAsync(forwarded, HttpCompletionOption.ResponseHeadersRead, ct);
-    if (!response.IsSuccessStatusCode)
-        logger.LogWarning("Collector returned {Status} for /v1/{Signal}", (int)response.StatusCode, signal);
-    return Results.StatusCode((int)response.StatusCode);
-});
 
 app.MapGet("/weatherforecast", () =>
 {

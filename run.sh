@@ -2,4 +2,4 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-exec dotnet run --project AppHost "$@"
+exec aspire run --apphost AppHost/AppHost.csproj "$@"
